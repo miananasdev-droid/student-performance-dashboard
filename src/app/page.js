@@ -1,10 +1,7 @@
-// Student Performance Dashboard — Week 2
-// Features: sidebar, stats cards, student table, Recharts charts
-
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -20,27 +17,36 @@ import {
   Cell,
   Dot,
 } from "recharts";
-import {
-  students,
-  subjectPerformance,
-  semesterTrend,
-  getStudentAverage,
-  getGradeLabel,
-} from "@/data/students";
 
 export default function Home() {
   const [search, setSearch] = useState("");
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const searchStudents = (q) =>
-    q
-      ? students.filter(
-          (s) =>
-            s.name.toLowerCase().includes(q.toLowerCase()) ||
-            s.Math.toString().includes(q) ||
-            s.DataScience.toString().includes(q) ||
-            s.English.toString().includes(q)
-        )
-      : students;
+  useEffect(() => {
+    fetch("/api/students")
+      .then(res => res.json())
+      .then(data => {
+        setStudents(data.students);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to fetch students:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  const getStudentAverage = (student) => {
+    const scores = [student.Math, student.DataScience, student.CS, student.Statistics, student.English];
+    return Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
+  };
+
+  const getGradeLabel = (avg) => {
+    if (avg >= 85) return "Excellent";
+    if (avg >= 70) return "Good";
+    if (avg >= 55) return "Average";
+    return "Needs Support";
+  };
 
   const computeStats = () => {
     const total = students.length;
@@ -61,11 +67,28 @@ export default function Home() {
 
   const { total, avgGrade, avgAttendance } = computeStats();
 
-  const chartData = subjectPerformance.map((item, i) => ({
-    name: item.subject,
-    average: item.average,
-    color: `hsl(${180 + (i % 6) * 30}, 70%, 55%)`,
-  }));
+  const chartData = [
+    { subject: "Math", average: 78, color: "hsl(210, 70%, 55%)" },
+    { subject: "Data Science", average: 81, color: "hsl(240, 70%, 55%)" },
+    { subject: "Computer Science", average: 80, color: "hsl(270, 70%, 55%)" },
+    { subject: "Statistics", average: 76, color: "hsl(300, 70%, 55%)" },
+    { subject: "English", average: 82, color: "hsl(330, 70%, 55%)" },
+  ];
+
+  const searchStudents = (q) =>
+    q
+      ? students.filter(
+          (s) =>
+            s.name.toLowerCase().includes(q.toLowerCase()) ||
+            String(s.Math).includes(q) ||
+            String(s.DataScience).includes(q) ||
+            String(s.English).includes(q)
+        )
+      : students;
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background font-sans">
@@ -167,7 +190,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-4 mb-6">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData}>
-                <XAxis dataKey="name" stroke="#8884d8" />
+                <XAxis dataKey="subject" stroke="#8884d8" />
                 <YAxis stroke="#8884d8" />
                 <Tooltip />
                 <Legend />
@@ -185,7 +208,12 @@ export default function Home() {
 
           {/* Line chart for semester trend */}
           <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={semesterTrend}>
+            <LineChart data={[
+              { semester: "Sem 1", average: 72 },
+              { semester: "Sem 2", average: 75 },
+              { semester: "Sem 3", average: 78 },
+              { semester: "Sem 4", average: 80 },
+            ]}>
               <XAxis dataKey="semester" stroke="#8884d8" />
               <YAxis stroke="#8884d8" />
               <Tooltip />
@@ -199,5 +227,3 @@ export default function Home() {
     </div>
   );
 }
-
-// Keep globally.css Tailwind config as-is for dark mode etc.
