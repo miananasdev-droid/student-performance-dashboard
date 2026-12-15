@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="brand">
+                    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        <circle cx="12" cy="17" r="3"/>
+                    </svg>
+                    <h1>Student Performance</h1>
+                </div>
+                <p class="header-subtitle">Track progress, attendance, and generate reports</p>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <button class="nav-btn active" data-tab="overview">Overview</button>
+            <button class="nav-btn" data-tab="students">Students</button>
+            <button class="nav-btn" data-tab="attendance">Attendance</button>
+            <button class="nav-btn" data-tab="charts">Charts</button>
+        </nav>
+
+        <main class="app-main">
+            <!-- Overview Tab -->
+            <div class="tab-panel active" id="overview">
+                <section class="hero-section" data-enter>
+                    <div class="hero-stats">
+                        <div class="stat-block">
+                            <div class="stat-number" id="totalStudents">0</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                        <div class="stat-block">
+                            <div class="stat-number" id="avgPerformance">0%</div>
+                            <div class="stat-label">Avg. Performance</div>
+                        </div>
+                        <div class="stat-block">
+                            <div class="stat-number" id="avgAttendance">0%</div>
+                            <div class="stat-label">Avg. Attendance</div>
+                        </div>
+                        <div class="stat-block">
+                            <div class="stat-number" id="lowPerformance">0</div>
+                            <div class="stat-label">Needs Attention</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="recent-students">
+                    <div class="section-header">
+                        <h2>Recent Students</h2>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Average</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Students Tab -->
+            <div class="tab-panel" id="students">
+                <section class="students-toolbar">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.3-4.3"/>
+                        </svg>
+                        <input type="text" id="studentSearch" placeholder="Search students by name, ID, or class..." class="search-input">
+                    </div>
+                    <button class="btn-add" id="addStudentBtn">+ Add Student</button>
+                </section>
+
+                <section class="students-table">
+                    <div class="table-container">
+                        <table id="studentsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Age</th>
+                                    <th>Math</th>
+                                    <th>Science</th>
+                                    <th>English</th>
+                                    <th>Average</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="table-empty" id="emptyState">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M3 4h18M3 12h18M3 20h18M3 8l18 8V8"/>
+                        </svg>
+                        <p>No students yet. Add the first student to get started.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div class="tab-panel" id="attendance">
+                <section class="attendance-toolbar">
+                    <div class="filter-group">
+                        <select class="filter-select" id="studentFilter">
+                            <option value="">All Students</option>
+                        </select>
+                        <select class="filter-select" id="dayFilter">
+                            <option value="all">All Days</option>
+                            <option value="Mon">Monday</option>
+                            <option value="Tue">Tuesday</option>
+                            <option value="Wed">Wednesday</option>
+                            <option value="Thu">Thursday</option>
+                            <option value="Fri">Friday</option>
+                        </select>
+                    </div>
+                    <button class="btn-refresh" id="refreshAttendance">Refresh</button>
+                </section>
+
+                <section class="attendance-table">
+                    <div class="table-container">
+                        <table id="attendanceTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Student</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="table-empty" id="emptyAttendance">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <p>No attendance records found.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Charts Tab -->
+            <div class="tab-panel" id="charts">
+                <section class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <svg class="chart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <path d="M12 2v4M12 20v4M2 12h4M20 12h4"/>
+                            </svg>
+                            <h3>Performance by Subject</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="subjectChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <svg class="chart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <path d="M12 2v4M12 20v4M2 12h4M20 12h4"/>
+                            </svg>
+                            <h3>Class Comparison</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="classChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <svg class="chart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <path d="M12 2v4M12 20v4M2 12h4M20 12h4"/>
+                            </svg>
+                            <h3>Attendance Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Student</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="studentForm" class="modal-form">
+                <input type="hidden" id="studentId">
+                <div class="form-group">
+                    <label for="studentName">Full Name</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentClass">Class</label>
+                        <input type="text" id="studentClass" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentAge">Age</label>
+                        <input type="number" id="studentAge" min="10" max="20" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Math (0-100)</label>
+                        <input type="number" id="mathScore" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Science (0-100)</label>
+                        <input type="number" id="scienceScore" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>English (0-100)</label>
+                        <input type="number" id="englishScore" min="0" max="100">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Save Student</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

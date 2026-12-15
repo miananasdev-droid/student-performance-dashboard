@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["http-server", "--port", "5510"],
+      "port": 5510
+    }
+  ]
+}
